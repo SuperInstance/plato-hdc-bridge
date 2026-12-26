@@ -56,20 +56,21 @@ class ConstraintBlock:
     
     def to_bytes(self) -> bytes:
         """Serialize to 128-bit (16 byte) format."""
-        # Pack: type(1) + room_hash(2) + timestamp(4) + confidence(1) + vector(6) + reserved(2)
-        return struct.pack('!BHHIBB', 
-            self.type, 
-            self.room_hash, 
-            self.timestamp, 
+        # Pack: type(1) + room_hash(2) + timestamp(4) + confidence(1) + reserved(2) + vector(6)
+        # Header is 10 bytes, so the block is exactly 16 bytes (128 bits).
+        return struct.pack('!BHIBH',
+            self.type,
+            self.room_hash,
+            self.timestamp,
             self.confidence,
-            0, 0  # reserved
+            0  # reserved
         ) + self.vector[:6]
     
     @classmethod
     def from_bytes(cls, data: bytes) -> 'ConstraintBlock':
         """Deserialize from bytes."""
         header = data[:10]
-        type, room_hash, timestamp, confidence, _, _ = struct.unpack('!BHHIBB', header)
+        type, room_hash, timestamp, confidence, _ = struct.unpack('!BHIBH', header)
         vector = data[10:16]
         return cls(type, room_hash, timestamp, confidence, vector)
     
