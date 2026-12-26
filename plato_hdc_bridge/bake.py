@@ -60,7 +60,7 @@ def build_sram_image(tiles: list[dict]) -> bytes:
     Total: 64 bytes per record.
     """
     # Canary: hash of all fingerprints combined
-    all_fp = sum(fp for fp in (fingerprint_tile(t) for t in tiles), 0)
+    all_fp = sum((fingerprint_tile(t) for t in tiles), 0)
     header = struct.pack(">Q", all_fp & 0xFFFFFFFFFFFFFFFF)
 
     records = []
